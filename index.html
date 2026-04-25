@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LembreMed - Agenda Semanal de Medicamentos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 750px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 42px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px 24px 24px 24px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .clock-container {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 60px;
+            padding: 15px 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .current-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+        }
+
+        .current-date {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            margin-top: 8px;
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 50px;
+        }
+
+        .main-content {
+            padding: 24px;
+        }
+
+        .form-card {
+            background: #f8faff;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-title {
+            font-weight: 600;
+            color: #1e2f4e;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c3e66;
+            margin-bottom: 5px;
+            margin-left: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 28px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+        }
+
+        .row-2cols {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .row-2cols .input-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .weekdays-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .weekday-btn {
+            flex: 1;
+            min-width: 50px;
+            padding: 10px 8px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .weekday-btn.selected {
+            background: #2a5298;
+            color: white;
+            border-color: #2a5298;
+        }
+
+        .weekday-btn:hover {
+            background: #cfdef3;
+        }
+
+        .btn-add {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 14px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-add:hover {
+            background: #0f2b4f;
+            transform: scale(0.98);
+        }
+
+        .reminders-section {
+            margin-top: 12px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            color: #1e2f4e;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .reminder-count {
+            background: #cfdef3;
+            padding: 4px 10px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #2a5298;
+            color: white;
+        }
+
+        .list-reminders {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .reminder-item {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.2s;
+            border-left: 6px solid #2a5298;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reminder-info {
+            flex: 1;
+        }
+
+        .med-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1f2f4e;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .med-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #4a5b7a;
+        }
+
+        .med-details span {
+            background: #f0f3fa;
+            padding: 4px 10px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .weekdays-badge {
+            background: #e8e0f0;
+            color: #6b3e8f;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status {
+            font-weight: 500;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            display: inline-block;
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+
+        .status.tomado {
+            background: #c8f0d1;
+            color: #176b2c;
+        }
+
+        .status.pendente {
+            background: #ffe6cc;
+            color: #b45f06;
+        }
+
+        .sound-badge {
+            background: #e8e0f0;
+            color: #6b3e8f;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-tomar, .btn-delete, .btn-test-sound {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 60px;
+            transition: 0.1s;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-tomar {
+            background: #e6f4ea;
+            color: #2e7d32;
+        }
+
+        .btn-tomar:hover:not(:disabled) {
+            background: #c8e6d9;
+            transform: scale(1.05);
+        }
+
+        .btn-tomar:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-delete {
+            background: #ffe9e9;
+            color: #c62828;
+        }
+
+        .btn-delete:hover {
+            background: #ffcece;
+            transform: scale(1.05);
+        }
+
+        .btn-test-sound {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-size: 1.1rem;
+            width: 42px;
+            height: 42px;
+        }
+
+        .btn-test-sound:hover {
+            background: #bbdef5;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            background: #f9f9fe;
+            border-radius: 40px;
+            padding: 40px 20px;
+            color: #6c7a96;
+        }
+
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1e3c72;
+            color: #fff;
+            text-align: center;
+            border-radius: 40px;
+            padding: 14px 20px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .alarm-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 2000;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            max-width: 90%;
+            width: 350px;
+            border: 3px solid #ff9800;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .alarm-popup h3 {
+            color: #c62828;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .alarm-popup button {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .alarm-popup button:hover {
+            background: #f57c00;
+            transform: scale(1.02);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1999;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 16px;
+            color: #6c7a96;
+            border-top: 1px solid #eef2ff;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            .reminder-item {
+                flex-wrap: wrap;
+            }
+            .btn-group {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .current-time {
+                font-size: 1.8rem;
+                letter-spacing: 3px;
+            }
+            .section-header {
+                flex-direction: column;
+            }
+            .weekday-btn {
+                min-width: 40px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>
+            <span>💊</span> LembreMed
+        </h1>
+        <div class="clock-container">
+            <div class="current-time" id="currentTime">--:--:--</div>
+            <div class="current-date" id="currentDate"></div>
+        </div>
+        <div class="subtitle">
+            📅 Agenda Semanal de Medicamentos
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="form-card">
+            <div class="form-title">
+                <span>➕</span> Novo lembrete semanal
+            </div>
+            <div class="input-group">
+                <label>💊 Nome do remédio</label>
+                <input type="text" id="medName" placeholder="Ex: Losartana, Dipirona..." autocomplete="off">
+            </div>
+            <div class="row-2cols">
+                <div class="input-group">
+                    <label>⏰ Horário</label>
+                    <input type="time" id="medTime" value="08:00">
+                </div>
+                <div class="input-group">
+                    <label>📅 Dosagem</label>
+                    <input type="text" id="dosage" placeholder="Ex: 1 comprimido">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>📆 Dias da semana que vai tomar</label>
+                <div class="weekdays-container" id="weekdaysContainer">
+                    <button type="button" class="weekday-btn" data-day="0">Dom</button>
+                    <button type="button" class="weekday-btn" data-day="1">Seg</button>
+                    <button type="button" class="weekday-btn" data-day="2">Ter</button>
+                    <button type="button" class="weekday-btn" data-day="3">Qua</button>
+                    <button type="button" class="weekday-btn" data-day="4">Qui</button>
+                    <button type="button" class="weekday-btn" data-day="5">Sex</button>
+                    <button type="button" class="weekday-btn" data-day="6">Sáb</button>
+                </div>
+                <small style="display: block; margin-top: 5px; color: #666;">Selecione os dias que você toma este medicamento</small>
+            </div>
+            <div class="input-group">
+                <label>🔊 Tipo de despertador</label>
+                <select id="soundSelect">
+                    <option value="classic">⏰ Despertador Clássico</option>
+                    <option value="modern">📱 Despertador Moderno</option>
+                    <option value="urgent">🚨 Alarme Urgente</option>
+                    <option value="gentle">🌅 Despertador Suave</option>
+                </select>
+            </div>
+            <button class="btn-add" id="addReminderBtn">
+                <span>✨</span> Adicionar Medicamento
+            </button>
+        </div>
+
+        <div class="reminders-section">
+            <div class="section-header">
+                <h2>📋 Seus lembretes</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="today">Hoje</button>
+                    <button class="filter-btn" data-filter="pending">Pendentes</button>
+                    <button class="filter-btn" data-filter="taken">Tomados</button>
+                </div>
+                <div class="reminder-count" id="reminderCount">0</div>
+            </div>
+            <div id="reminderList" class="list-reminders">
+                <div class="empty-state">
+                    🌱 Nenhum lembrete ativo. Adicione seu primeiro medicamento e selecione os dias da semana!
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        📅 Selecione os dias da semana que você toma o medicamento • ⏰ Despertador toca nos dias e horários agendados
+    </footer>
+</div>
+
+<div id="toastMsg" class="toast"></div>
+
+<script>
+    // ==================== DADOS ====================
+    let reminders = [];
+    let audioContext = null;
+    let activeAlarmId = null;
+    let alarmInterval = null;
+    let currentOscillators = [];
+    let isAlarmPlaying = false;
+    let currentFilter = 'all';
+    let selectedDays = [];
+
+    const weekdaysNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const weekdaysShort = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    // ==================== FUNÇÕES DE ÁUDIO ====================
+    function initAudio() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+        return audioContext;
+    }
+
+    function stopAllSounds() {
+        if (currentOscillators.length > 0) {
+            currentOscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                    osc.disconnect();
+                } catch(e) {}
+            });
+            currentOscillators = [];
+        }
+        if (alarmInterval) {
+            clearInterval(alarmInterval);
+            alarmInterval = null;
+        }
+        isAlarmPlaying = false;
+    }
+
+    function stopAlarm() {
+        stopAllSounds();
+        const popup = document.querySelector('.alarm-popup');
+        const overlay = document.querySelector('.overlay');
+        if (popup) popup.remove();
+        if (overlay) overlay.remove();
+        activeAlarmId = null;
+        showToastMessage("⏰ Despertador desligado!");
+    }
+
+    function playAlarmSound(type, duration = 30000) {
+        const ctx = initAudio();
+        if (!ctx) return;
+        
+        stopAllSounds();
+        isAlarmPlaying = true;
+        
+        if (type === 'classic') {
+            alarmInterval = setInterval(() => {
+                if (!isAlarmPlaying) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 880;
+                osc.type = 'square';
+                gain.gain.value = 0.3;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+                osc.stop(ctx.currentTime + 0.3);
+                currentOscillators.push(osc);
+                
+                setTimeout(() => {
+                    if (!isAlarmPlaying) return;
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.frequency.value = 1046.5;
+                    osc2.type = 'square';
+                    gain2.gain.value = 0.3;
+                    osc2.start();
+                    gain2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+                    osc2.stop(ctx.currentTime + 0.3);
+                    currentOscillators.push(osc2);
+                }, 350);
+            }, 800);
+        } 
+        else if (type === 'modern') {
+            alarmInterval = setInterval(() => {
+                if (!isAlarmPlaying) return;
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        if (!isAlarmPlaying) return;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.value = 800 + (i * 50);
+                        osc.type = 'sine';
+                        gain.gain.value = 0.25;
+                        osc.start();
+                        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+                        osc.stop(ctx.currentTime + 0.2);
+                        currentOscillators.push(osc);
+                    }, i * 150);
+                }
+            }, 1000);
+        }
+        else if (type === 'urgent') {
+            let volume = 0.1;
+            alarmInterval = setInterval(() => {
+                if (!isAlarmPlaying) return;
+                volume = Math.min(volume + 0.05, 0.5);
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 1200;
+                osc.type = 'sawtooth';
+                gain.gain.value = volume;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+                osc.stop(ctx.currentTime + 0.5);
+                currentOscillators.push(osc);
+            }, 600);
+        }
+        else if (type === 'gentle') {
+            alarmInterval = setInterval(() => {
+                if (!isAlarmPlaying) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 523.25;
+                osc.type = 'sine';
+                gain.gain.value = 0.2;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+                osc.stop(ctx.currentTime + 0.5);
+                currentOscillators.push(osc);
+            }, 1200);
+        }
+        
+        setTimeout(() => {
+            if (isAlarmPlaying) {
+                stopAlarm();
+            }
+        }, duration);
+    }
+
+    function vibrateOnce() {
+        if ('vibrate' in navigator) {
+            navigator.vibrate(500);
+        }
+    }
+
+    function showAlarmPopup(reminder) {
+        const existingPopup = document.querySelector('.alarm-popup');
+        if (existingPopup) return;
+        
+        const overlay = document.createElement('div');
+        overlay.className = 'overlay';
+        document.body.appendChild(overlay);
+        
+        const daysText = reminder.weekdays.map(d => weekdaysShort[d]).join(', ');
+        
+        const popup = document.createElement('div');
+        popup.className = 'alarm-popup';
+        popup.innerHTML = `
+            <h3>🔔⏰ HORA DO REMÉDIO! ⏰🔔</h3>
+            <div class="med-name-large">💊 ${escapeHtml(reminder.name)}</div>
+            <p>📅 Dias: ${daysText}</p>
+            <p>⏰ Horário: ${reminder.time}</p>
+            <p>💧 Dosagem: ${escapeHtml(reminder.dosage)}</p>
+            <button onclick="window.handleStopAlarm(${reminder.id})">🔇 PARAR DESPERTADOR</button>
+        `;
+        document.body.appendChild(popup);
+        vibrateOnce();
+    }
+
+    window.handleStopAlarm = function(reminderId) {
+        stopAlarm();
+        const reminder = reminders.find(r => r.id === reminderId);
+        if (reminder && !reminder.taken) {
+            if (confirm(`✅ Você já tomou o medicamento ${reminder.name} hoje?`)) {
+                markAsTaken(reminderId);
+            }
+        }
+        activeAlarmId = null;
+    };
+
+    // ==================== FUNÇÕES DE DATA ====================
+    function getTodayWeekday() {
+        return new Date().getDay();
+    }
+
+    function getTodayDateStr() {
+        const today = new Date();
+        return today.toISOString().split('T')[0];
+    }
+
+    // ==================== FUNÇÕES DE ARMAZENAMENTO ====================
+    function loadFromStorage() {
+        const stored = localStorage.getItem('lembremed_weekly');
+        if (stored) {
+            try {
+                reminders = JSON.parse(stored);
+                reminders = reminders.map(rem => ({
+                    ...rem,
+                    taken: rem.taken || false,
+                    lastNotifiedDate: rem.lastNotifiedDate || null,
+                    sound: rem.sound || 'classic',
+                    weekdays: rem.weekdays || []
+                }));
+            } catch(e) {}
+        }
+        updateReminderList();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('lembremed_weekly', JSON.stringify(reminders));
+        updateReminderCount();
+    }
+
+    function updateReminderCount() {
+        const countSpan = document.getElementById('reminderCount');
+        if (countSpan) countSpan.innerText = reminders.length;
+    }
+
+    // ==================== FUNÇÕES DE UI ====================
+    function showToastMessage(msg, duration = 2500) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const seconds = now.getSeconds().toString().padStart(2, '0');
+        const timeStr = `${hours}:${minutes}:${seconds}`;
+        
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const dateStr = now.toLocaleDateString('pt-BR', options);
+        
+        document.getElementById('currentTime').textContent = timeStr;
+        document.getElementById('currentDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    }
+
+    // ==================== VERIFICADOR DE HORÁRIO ====================
+    function checkReminders() {
+        const now = new Date();
+        const currentHour = now.getHours().toString().padStart(2, '0');
+        const currentMinute = now.getMinutes().toString().padStart(2, '0');
+        const currentTime = `${currentHour}:${currentMinute}`;
+        const todayWeekday = getTodayWeekday();
+        const todayDate = getTodayDateStr();
+
+        for (let i = 0; i < reminders.length; i++) {
+            const rem = reminders[i];
+            
+            if (rem.taken) continue;
+            if (rem.lastNotifiedDate === todayDate) continue;
+            if (activeAlarmId !== null) continue;
+            
+            // Verifica se hoje é um dos dias selecionados
+            if (!rem.weekdays.includes(todayWeekday)) continue;
+            
+            if (rem.time === currentTime) {
+                activeAlarmId = rem.id;
+                rem.lastNotifiedDate = todayDate;
+                saveToStorage();
+                
+                playAlarmSound(rem.sound, 30000);
+                showAlarmPopup(rem);
+                showSystemNotification(rem);
+                updateReminderList();
+                break;
+            }
+        }
+    }
+
+    function showSystemNotification(rem) {
+        const daysText = rem.weekdays.map(d => weekdaysShort[d]).join(', ');
+        
+        if (Notification.permission === 'granted') {
+            new Notification("🔔 HORA DO REMÉDIO! 🔔", {
+                body: `${rem.name} - ${rem.dosage} - ${rem.time}\nDias: ${daysText}`,
+                icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3c72'%3E%3Cpath d='M12 2a9 9 0 0 1 9 9v5l2 2v1H1v-1l2-2v-5a9 9 0 0 1 9-9zM7 18h10v-3a5 5 0 0 0-10 0v3z'/%3E%3C/svg%3E",
+                requireInteraction: true
+            });
+        }
+        
+        let originalTitle = document.title;
+        let count = 0;
+        const interval = setInterval(() => {
+            document.title = count % 2 === 0 ? "🔔 HORA DO REMÉDIO! 🔔" : originalTitle;
+            count++;
+            if (count > 10) clearInterval(interval);
+        }, 500);
+        setTimeout(() => {
+            document.title = originalTitle;
+            clearInterval(interval);
+        }, 5000);
+    }
+
+    // ==================== CRUD ====================
+    function addReminder(name, time, dosage, sound, weekdays) {
+        if (!name || !name.trim()) {
+            showToastMessage("❌ Digite o nome do remédio");
+            return false;
+        }
+        
+        if (!time) {
+            showToastMessage("❌ Selecione um horário");
+            return false;
+        }
+        
+        if (weekdays.length === 0) {
+            showToastMessage("❌ Selecione pelo menos um dia da semana");
+            return false;
+        }
+        
+        const newReminder = {
+            id: Date.now(),
+            name: name.trim(),
+            time: time,
+            dosage: dosage && dosage.trim() ? dosage.trim() : "Dose padrão",
+            sound: sound,
+            weekdays: weekdays,
+            taken: false,
+            lastNotifiedDate: null,
+            createdDate: new Date().toISOString()
+        };
+        
+        reminders.push(newReminder);
+        saveToStorage();
+        updateReminderList();
+        
+        const daysText = weekdays.map(d => weekdaysShort[d]).join(', ');
+        showToastMessage(`✅ Lembrete criado para ${newReminder.name} às ${time} (${daysText})`);
+        return true;
+    }
+
+    function markAsTaken(id) {
+        const reminder = reminders.find(r => r.id === id);
+        if (reminder && !reminder.taken) {
+            reminder.taken = true;
+            reminder.takenDate = new Date().toISOString();
+            saveToStorage();
+            updateReminderList();
+            showToastMessage(`🎉 ${reminder.name} marcado como tomado hoje! Parabéns!`);
+            
+            if (activeAlarmId === id) {
+                stopAlarm();
+                activeAlarmId = null;
+            }
+        }
+    }
+
+    function deleteReminder(id) {
+        if (confirm("Remover este lembrete permanentemente?")) {
+            if (activeAlarmId === id) {
+                stopAlarm();
+                activeAlarmId = null;
+            }
+            reminders = reminders.filter(r => r.id !== id);
+            saveToStorage();
+            updateReminderList();
+            showToastMessage("🗑️ Lembrete removido");
+        }
+    }
+
+    function testSound(soundType) {
+        playAlarmSound(soundType, 3000);
+        showToastMessage(`🔊 Testando som: ${soundType}`, 2000);
+        setTimeout(() => stopAllSounds(), 3000);
+    }
+
+    // Reset diário dos status "tomado"
+    function resetDailyStatus() {
+        const today = getTodayDateStr();
+        let changed = false;
+        
+        for (let i = 0; i < reminders.length; i++) {
+            const rem = reminders[i];
+            if (rem.taken && rem.takenDate && rem.takenDate.split('T')[0] !== today) {
+                rem.taken = false;
+                rem.takenDate = null;
+                rem.lastNotifiedDate = null;
+                changed = true;
+            }
+            if (rem.lastNotifiedDate && rem.lastNotifiedDate !== today) {
+                rem.lastNotifiedDate = null;
+                changed = true;
+            }
+        }
+        
+        if (changed) {
+            saveToStorage();
+            updateReminderList();
+        }
+    }
+
+    function updateReminderList() {
+        const container = document.getElementById('reminderList');
+        if (!container) return;
+
+        let filteredReminders = [...reminders];
+        const todayWeekday = getTodayWeekday();
+        
+        if (currentFilter === 'today') {
+            filteredReminders = filteredReminders.filter(r => r.weekdays.includes(todayWeekday));
+        } else if (currentFilter === 'pending') {
+            filteredReminders = filteredReminders.filter(r => !r.taken);
+        } else if (currentFilter === 'taken') {
+            filteredReminders = filteredReminders.filter(r => r.taken);
+        }
+
+        if (filteredReminders.length === 0) {
+            let message = '';
+            if (currentFilter === 'today') message = '📅 Nenhum medicamento agendado para hoje!';
+            else if (currentFilter === 'pending') message = '⏳ Nenhum medicamento pendente!';
+            else if (currentFilter === 'taken') message = '✅ Nenhum medicamento marcado como tomado ainda!';
+            else message = '✨ Nenhum lembrete ativo. Adicione seu primeiro medicamento e selecione os dias da semana!';
+            container.innerHTML = `<div class="empty-state">${message}</div>`;
+            updateReminderCount();
+            return;
+        }
+
+        const soundNames = {
+            classic: '⏰ Clássico',
+            modern: '📱 Moderno', 
+            urgent: '🚨 Urgente',
+            gentle: '🌅 Suave'
+        };
+        
+        const sorted = [...filteredReminders].sort((a, b) => a.time.localeCompare(b.time));
+        container.innerHTML = '';
+        
+        for (let i = 0; i < sorted.length; i++) {
+            const rem = sorted[i];
+            const daysText = rem.weekdays.map(d => weekdaysShort[d]).join(', ');
+            const shouldTakeToday = rem.weekdays.includes(todayWeekday);
+            
+            let statusClass = rem.taken ? 'tomado' : 'pendente';
+            let statusText = rem.taken ? '✅ Tomado hoje' : (shouldTakeToday ? '⏳ Pendente para hoje' : '⏳ Próximo dia');
+            
+            const div = document.createElement('div');
+            div.className = 'reminder-item';
+            div.innerHTML = `
+                <div class="reminder-info">
+                    <div class="med-name">
+                        💊 ${escapeHtml(rem.name)}
+                        <span class="sound-badge">${soundNames[rem.sound] || '⏰'}</span>
+                        <span class="weekdays-badge">📅 ${daysText}</span>
+                    </div>
+                    <div class="med-details">
+                        <span>⏰ ${rem.time}</span>
+                        <span>💧 ${escapeHtml(rem.dosage)}</span>
+                    </div>
+                    <div class="status ${statusClass}">${statusText}</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-test-sound" data-sound="${rem.sound}" title="Testar som">🔊</button>
+                    ${!rem.taken && shouldTakeToday ? `<button class="btn-tomar" data-id="${rem.id}" title="Marcar como tomado hoje">✔️</button>` : 
+                      (!rem.taken ? `<button class="btn-tomar" disabled style="opacity:0.3; cursor:not-allowed;" title="Hoje não é dia de tomar">✔️</button>` :
+                      `<button class="btn-tomar" disabled style="opacity:0.5; cursor:not-allowed;" title="Já tomado hoje">✔️</button>`)}
+                    <button class="btn-delete" data-id="${rem.id}" title="Excluir lembrete">🗑️</button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        document.querySelectorAll('.btn-tomar').forEach(btn => {
+            if (btn.dataset.id && !btn.disabled) {
+                btn.addEventListener('click', () => markAsTaken(parseInt(btn.dataset.id)));
+            }
+        });
+        
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            if (btn.dataset.id) {
+                btn.addEventListener('click', () => deleteReminder(parseInt(btn.dataset.id)));
+            }
+        });
+        
+        document.querySelectorAll('.btn-test-sound').forEach(btn => {
+            if (btn.dataset.sound) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    testSound(btn.dataset.sound);
+                });
+            }
+        });
+        
+        updateReminderCount();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Inicializando app com agenda semanal...');
+        
+        loadFromStorage();
+        resetDailyStatus();
+        updateClock();
+        
+        setInterval(updateClock, 1000);
+        setInterval(function() {
+            resetDailyStatus();
+            checkReminders();
+        }, 1000);
+        
+        setTimeout(function() {
+            checkReminders();
+        }, 500);
+        
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+        
+        // Configurar botões de dias da semana
+        const weekdayBtns = document.querySelectorAll('.weekday-btn');
+        weekdayBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const day = parseInt(this.dataset.day);
+                if (selectedDays.includes(day)) {
+                    selectedDays = selectedDays.filter(d => d !== day);
+                    this.classList.remove('selected');
+                } else {
+                    selectedDays.push(day);
+                    this.classList.add('selected');
+                }
+            });
+        });
+        
+        const addBtn = document.getElementById('addReminderBtn');
+        const medNameInput = document.getElementById('medName');
+        const medTimeInput = document.getElementById('medTime');
+        const dosageInput = document.getElementById('dosage');
+        const soundSelect = document.getElementById('soundSelect');
+        
+        addBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            addReminder(
+                medNameInput.value,
+                medTimeInput.value,
+                dosageInput.value,
+                soundSelect.value,
+                [...selectedDays]
+            );
+            medNameInput.value = '';
+            dosageInput.value = '';
+            // Não limpar os dias selecionados para facilitar adicionar outro remédio nos mesmos dias
+            medNameInput.focus();
+        });
+        
+        medNameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addReminder(
+                    medNameInput.value,
+                    medTimeInput.value,
+                    dosageInput.value,
+                    soundSelect.value,
+                    [...selectedDays]
+                );
+                medNameInput.value = '';
+                dosageInput.value = '';
+            }
+        });
+        
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                updateReminderList();
+            });
+        });
+        
+        document.body.addEventListener('click', function() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        });
+        
+        console.log('App inicializado! Lembretes carregados:', reminders.length);
+    });
+</script>
+</body>
+</html>
